@@ -1,0 +1,70 @@
+import numpy as np
+
+def simular_partido(equipo_local, equipo_visitante):
+    """
+    Simula el resultado de un partido.
+    Retorna los puntos obtenidos por el equipo local y el visitante.
+    """
+    # Probabilidades de ganar, empatar y perder para el equipo local
+    # (pueden ser ajustadas según el nivel de los equipos)
+    prob_victoria_local = 0.45
+    prob_empate = 0.30
+    prob_derrota_local = 0.25
+
+    resultado = np.random.choice(
+        ['victoria_local', 'empate', 'victoria_visitante'],
+        p=[prob_victoria_local, prob_empate, prob_derrota_local]
+    )
+
+    if resultado == 'victoria_local':
+        return 3, 0  # Victoria local
+    elif resultado == 'empate':
+        return 1, 1  # Empate
+    else:
+        return 0, 3  # Victoria visitante
+
+def calcular_probabilidad_clasificacion(equipo_id, puntos_actuales, partidos_restantes, num_simulaciones=10000):
+    """
+    Calcula la probabilidad de clasificar a los playoffs.
+    equipo_id: ID del equipo a simular.
+    puntos_actuales: Puntos que tiene el equipo actualmente.
+    partidos_restantes: Lista de los partidos que le faltan al equipo.
+                        Cada elemento es una tupla (rival, es_local).
+    num_simulaciones: Número de veces que se simula el resto de la temporada.
+    """
+    clasificaciones = 0
+    puntos_minimos_para_clasificar = 29  # Asumiendo un umbral de puntos (puede variar)
+
+    for _ in range(num_simulaciones):
+        puntos_finales = puntos_actuales
+        for rival, es_local in partidos_restantes:
+            if es_local:
+                puntos_obtenidos, _ = simular_partido(equipo_id, rival)
+            else:
+                _, puntos_obtenidos = simular_partido(rival, equipo_id)
+            puntos_finales += puntos_obtenidos
+
+        if puntos_finales >= puntos_minimos_para_clasificar:
+            clasificaciones += 1
+
+    probabilidad = clasificaciones / num_simulaciones
+    return probabilidad
+
+# --- Ejemplo de uso ---
+# Datos de un equipo (ejemplo: Atlético Nacional)
+puntos_nacional = 22
+partidos_restantes_nacional = [
+    ('Millonarios', True),  # Partido contra Millonarios, local
+    ('Santa Fe', False),    # Partido contra Santa Fe, visitante
+    ('Junior', True),       # Partido contra Junior, local
+    ('Tolima', False)       # Partido contra Tolima, visitante
+]
+
+# Calcular la probabilidad
+prob_clasificacion = calcular_probabilidad_clasificacion(
+    'Nacional',
+    puntos_nacional,
+    partidos_restantes_nacional
+)
+
+print(f"La probabilidad de que Nacional clasifique es: {prob_clasificacion * 100:.2f}%")
