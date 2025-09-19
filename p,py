@@ -60,7 +60,7 @@ partidos_restantes_nacional = [
     ('Tolima', False)       # Partido contra Tolima, visitante
 ]
 
-# Calcular la probabilidad
+# Calcular la probabilidad?
 prob_clasificacion = calcular_probabilidad_clasificacion(
     'Nacional',
     puntos_nacional,
